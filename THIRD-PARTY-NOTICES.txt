@@ -1,0 +1,4 @@
+ScientiVis pkgdown output
+
+Vendor license texts and asset attribution are in third-party-notices/.
+These notices are separate from ScientiVis package and textbook terms.
