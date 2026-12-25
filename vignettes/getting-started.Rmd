@@ -1,0 +1,103 @@
+---
+title: "Getting started with ScientiVis"
+description: "Style ordinary ggplot2 figures, from the first layer to the final export."
+output:
+  rmarkdown::html_vignette:
+    math_method: mathml
+    template: static-vignette.html
+vignette: >
+  %\VignetteIndexEntry{Getting started with ScientiVis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.4, dpi = 120, fig.path = "getting-started-figures/")
+```
+
+## Start with ggplot2
+
+Install the supplied source tarball as described in the README, then load the packages. This example uses the built-in `mtcars` data.
+
+```{r first-plot, fig.alt="Fuel economy against vehicle weight by cylinder count on a compact layout."}
+library(ggplot2)
+library(scientivis)
+
+cars <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point(size = 2.7) +
+  labs(title = "Fuel economy and vehicle weight",
+       subtitle = "Cars grouped by cylinder count",
+       x = "Weight (1,000 lb)", y = "Miles per gallon", colour = "Cylinders")
+paper <- cars + theme_scientivis("compact")
+paper
+```
+
+## Style an existing plot
+
+Add the theme after any theme already on the plot. Add your own `theme()` adjustments last. Reuse the original object when switching destinations.
+
+```{r existing-plot, fig.alt="The same observations on a framed layout with the legend below."}
+cars + theme_scientivis("framed", base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+## Choose among six layouts
+
+```{r list-themes}
+scientivis_themes()
+```
+
+Choose **standard** for a light everyday layout, **compact** for a compact grid-free manuscript figure, or **faceted** for faceted panels with visible borders. **display** gives presentations a large centered heading, **poster_grid** combines a warm canvas with orange panel outlines, and **framed** frames the entire plot and leaves the legend on the right. See the [theme guide](theme-guide.html) for examples and guidance. Layout controls placement and emphasis. Appearance controls the background and other theme colours.
+
+## Work with colour palettes
+
+Declare an ordered set of categorical keys. Reuse the same keys and palette across figures. `extended` and `dark` provide up to six colours. `classic` and `monochrome` provide up to four. Values outside the keys use the scale's missing-value colour. For a continuous colour or fill mapping choose `sequential` or `diverging` without keys. Supply a meaningful midpoint for diverging scales.
+
+```{r colours, fig.alt="The compact plot with an explicit colour mapping for four, six and eight cylinders."}
+keys <- c("4", "6", "8")
+paper <- paper + scale_colour_scientivis("extended", keys = keys)
+paper
+```
+
+For print or slides, use shapes or line types as a second cue when categories need to remain distinguishable without colour.
+
+## Typography, legends, and annotations
+
+Set the base font size and family, then adjust individual elements with ggplot2. Choose a font installed on the rendering system and inspect the export. Use ggplot2 layers and labels for captions, facets, and reference marks.
+
+```{r facets, fig.alt="Fuel economy by weight, split by automatic and manual transmissions, with a dashed line at 20 mpg."}
+cars + facet_wrap(vars(am)) +
+  geom_hline(yintercept = 20, linewidth = 0.35, linetype = "dashed",
+             colour = "#555555") +
+  labs(caption = "Transmission panels: 0 automatic, 1 manual. Dashed line: 20 mpg.") +
+  theme_scientivis("faceted", base_size = 11, base_family = "sans") +
+  scale_colour_scientivis(keys = keys) +
+  theme(legend.position = "bottom", strip.text = element_text(size = 11))
+```
+
+## Dark backgrounds
+
+Choose a dark appearance and a palette intended for it. Set colours on fixed marks and annotation layers separately. Preview labels, legend keys, marks, and focus colours on the actual background.
+
+```{r dark, fig.alt="Fuel economy against vehicle weight on a dark display layout, with a dashed line at 20 mpg."}
+slide <- cars + theme_scientivis("display", appearance = "dark", base_size = 14) +
+  scale_colour_scientivis("dark", keys = keys) +
+  geom_hline(yintercept = 20, linewidth = 0.35, colour = "#D0D0D0",
+             linetype = "dashed")
+slide
+```
+
+## Export for the destination
+
+Pass the finished plot explicitly to `ggsave()`. Set both dimensions and choose a format that matches the venue. Export a vector PDF for scalable linework and text. For raster output, physical size and DPI determine pixel dimensions. A 10 by 5.625 inch image at 180 DPI is approximately 1800 by 1013 pixels. Match the file background to your finished plot, especially for slides. Adjust the manuscript example to the required column width and review the exported file at that size.
+
+```{r save}
+ggsave(file.path(tempdir(), "manuscript.pdf"), plot = paper,
+       width = 7, height = 4.5, units = "in", bg = "white")
+ggsave(file.path(tempdir(), "slides.png"), plot = slide,
+       width = 10, height = 5.625, units = "in", dpi = 180, bg = "#181A1D")
+```
+
+Use `?theme_scientivis` and `?scale_colour_scientivis` for arguments and defaults. `?export_plot` describes the optional destination profile workflow. Choose `preserve_style = TRUE` explicitly when applying profile dimensions to an ordinary plot without restyling it.
+
+For structured statistical results and scope of the audit checks, see the [scientific workflows vignette](scientific-workflows.html). The fuel economy figures use the R datasets::mtcars data, derived from 1974 Motor Trend road tests.

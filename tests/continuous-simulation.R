@@ -1,0 +1,56 @@
+library(scientivis)
+n <- 0L
+check <- function(x) { stopifnot(isTRUE(x)); n <<- n+1L }
+status <- function(x, expected) check(identical(x$status,expected))
+error <- function(x) check(inherits(tryCatch(force(x),error=identity),"error"))
+near <- function(x,y) check(isTRUE(all.equal(x,y,tolerance=1e-13,check.attributes=FALSE)))
+d <- data.frame(method=rep(c("A","B","C","D","E"),c(4,2,2,1,2)),
+    id=c("1","2","3","4","1","2","1","2","1","1","2"),
+    truth=c(rep(3,4),10,20,0,1,5,1,1),
+    estimate=c(2,3,5,NA,8,22,NA,NA,7,1,1))
+make <- function(data=d,sampling="iid_observed_errors",unit="units")
+    continuous_simulation_result(data,"method","id","estimate","truth",
+        "Parameter",unit,"Synthetic study","Example estimator","CP4D fixture",sampling)
+r <- make(); q <- continuous_simulation_diagnostics(r)
+check(identical(r$records$truth,d$truth)); check(identical(r$records$estimate,d$estimate))
+check(identical(r$records$error,c(-1,0,2,NA,-2,2,NA,NA,2,0,0)))
+status(audit_result(r),"UNVERIFIED")
+complete <- make(d[!is.na(d$estimate),]); status(audit_result(complete),"PASS")
+status(compare_results(complete,make(d[rev(which(!is.na(d$estimate))),])),"PASS")
+status(compare_results(r,make(d[nrow(d):1,])),"UNVERIFIED")
+check(identical(q,continuous_simulation_diagnostics(make(d[nrow(d):1,]))))
+status(compare_results(r,make(sampling="none")),"FAIL")
+status(compare_results(r,make(unit="other units")),"FAIL")
+bad <- d; bad$estimate[4] <- 3; status(compare_results(r,make(bad)),"FAIL")
+bad <- d; bad$truth[4] <- 4; status(compare_results(r,make(bad)),"FAIL")
+check(identical(q$eligible,c(4,2,2,1,2))); check(identical(q$observed,c(3,2,0,1,2)))
+check(identical(q$missing,c(1,0,2,0,0))); near(q$availability,c(.75,1,0,1,1))
+near(q$bias,c(1/3,0,NA,2,0)); near(q$error_variance,c(7/3,8,NA,NA,0))
+near(q$error_sd,c(sqrt(7/3),sqrt(8),NA,NA,0)); near(q$mse,c(5/3,4,NA,4,0))
+near(q$rmse,c(sqrt(5/3),2,NA,2,0)); near(q$mae,c(1,2,NA,2,0))
+near(q$variance_component,c(14/9,4,NA,0,0)); check(max(abs(q$decomposition_residual),na.rm=TRUE)<1e-14)
+near(q$mcse_bias,c(sqrt(7)/3,2,NA,NA,0)); near(q$mcse_mse,c(sqrt(13)/3,0,NA,NA,0))
+near(q$mcse_mae,c(1/sqrt(3),0,NA,NA,0)); near(q$mcse_rmse_delta,c(sqrt(13)/3/(2*sqrt(5/3)),0,NA,NA,NA))
+near(q$truth_min,c(3,10,0,5,1)); near(q$truth_max,c(3,20,1,5,1))
+check(all(is.na(continuous_simulation_diagnostics(make(sampling="none"))[,grep("^mcse_",names(q))])))
+# Composite identities that would collide under delimiter concatenation.
+z <- data.frame(a=c("a|b","a","a|b","a"),b=c("c","b|c","c","b|c"),id=c("1","1","2","2"), est=c(2,5,4,7),true=0)
+zmake <- function(data,key=c("a","b")) continuous_simulation_result(data,key,"id","est","true","Parameter","units","Study","Method")
+zr <- zmake(z); zz <- continuous_simulation_diagnostics(zr)
+check(nrow(zz)==2L); near(zz$bias,c(6,3)); status(compare_results(zr,zmake(z[4:1,],c("b","a"))),"PASS")
+check(identical(zz,continuous_simulation_diagnostics(zmake(z[4:1,],c("b","a")))))
+error(make(rbind(d,d[1,]))); error(make(d[FALSE,])); error(make(sampling="iid"))
+for (val in c(NA,NaN,Inf,-Inf)) { bad <- d; bad$truth[1] <- val; error(make(bad)) }
+for (val in c(NaN,Inf,-Inf)) { bad <- d; bad$estimate[1] <- val; error(make(bad)) }
+bad <- d; bad$estimate <- as.character(bad$estimate); error(make(bad))
+bad <- d; bad$id[1] <- NA_character_; error(make(bad))
+bad <- d; bad$truth[1] <- -1e308; bad$estimate[1] <- 1e308; error(make(bad))
+bad <- d; bad$truth[1] <- 0; bad$estimate[1] <- 1e200; error(continuous_simulation_diagnostics(make(bad)))
+bad$estimate[1] <- 1e-200; error(continuous_simulation_diagnostics(make(bad)))
+error(continuous_simulation_result(d,"method","id","estimate","estimate","Parameter","units"))
+error(continuous_simulation_result(d,"method","method","estimate","truth","Parameter","units"))
+corrupt <- r; corrupt$records$error[1] <- 99; error(audit_result(corrupt))
+corrupt <- r; corrupt$records$available[1] <- 0; error(continuous_simulation_diagnostics(corrupt))
+error(scientific_plot(r)); error(simulation_diagnostics(r));
+check(identical(semantic_contract("continuous_simulation")$domain,"continuous_simulation"))
+cat("CP4D continuous simulation assertions passed:",n,"\n")

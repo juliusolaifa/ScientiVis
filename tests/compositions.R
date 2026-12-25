@@ -1,0 +1,36 @@
+library(scientivis)
+n <- 0L
+check <- function(z) {stopifnot(isTRUE(z));n <<- n+1L}
+err <- function(z) check(inherits(tryCatch(force(z),error=identity),'error'))
+status <- function(z,s) {if(!identical(z$status,s)) print(z);check(identical(z$status,s))}
+d <- data.frame(id=letters[1:6],x=rep(0:2,2),y=c(.125,.5,.875,.25,.375,.75),g=rep(c('A','B'),each=3))
+curve <- function(data=d,yl=c(0,1),unit='fraction',xl=c(0,2),group_label='Method',xu='hours',title='Response') scientific_figure(data,'x','y',group='g',key='id',geometry='line_point',x_label='Time',y_label='Response',x_unit=xu,y_unit=unit,x_limits=xl,y_limits=yl,group_label=group_label,title=title,context='Fixture')
+a<-curve(); d2<-d; d2$y<-1-d2$y; b<-curve(d2,title='Second response')
+p<-plot_profile('journal_single',width=5,height=3.5)
+make<-function(panels=list(A=a,B=b),cols=2L,pr=p,ap='light',sx='Common time',sy='Common response',sl='Same method identities',lh=NULL) compose_plots(panels,cols,pr,ap,sx,sy,sl,lh)
+z<-make();check(identical(z$layout$panel,c('A','B')));check(identical(z$layout$row,c(1L,1L)));check(identical(z$layout$column,1:2));check(z$width==10);check(abs(z$height-4.55)<1e-12);check(all(z$layout$height==3.5));check(all(z$layout$top==.25))
+check(identical(z$panels$A$figure,a));check(identical(z$panels$B$figure,b))
+status(audit_composition(z),'PASS');status(audit_composition(z,'artifact'),'UNVERIFIED')
+private<-function(n)getFromNamespace(n,'scientivis')
+prep<-private('.cp_composition_prepare')(z)
+check(!is.null(prep$guide));check(length(prep$plots)==2L)
+check(identical(prep$builds,lapply(prep$plots,private('.cp_composition_build'))))
+g<-render_composition(z);check(inherits(g,'gTree'));check(identical(g$childrenOrder,c('composition_background','tag_A','panel_A','tag_B','panel_B','shared_guide')))
+check(identical(g$children[['panel_A']]$vp$layout.pos.row,c(2L,2L)) || all(g$children[['panel_A']]$vp$layout.pos.row==2L))
+check(all(g$children[['panel_B']]$vp$layout.pos.col==2L))
+q<-make(list(Z=b,A=a,B=b),sx=NULL,sy=NULL,sl=NULL);check(q$nrow==2L);check(q$height==7.5);check(identical(q$layout$column,c(1L,2L,1L)));check(identical(q$layout$panel,c('Z','A','B')));status(audit_composition(q),'PASS');check(!'shared_guide'%in%render_composition(q)$childrenOrder)
+err(make(list(A=a)));err(make(list(a,b)));err(make(list(A=a,A=b)));err(make(list('bad label'=a,B=b)));err(make(cols=0));err(make(cols=1.5));err(make(cols=3));err(make(lh=-1));err(make(sl=NULL,lh=1));err(make(sx=''));err(make(sl=TRUE));err(make(sy='two\nlines'))
+err(make(list(A=a,B=curve(d2,yl=c(0,2)))));err(make(list(A=a,B=curve(d2,unit='percent'))));err(make(list(A=a,B=curve(d2,xu='seconds'))));err(make(list(A=a,B=curve(d2,xl=c(0,3)))));err(make(list(A=a,B=curve(d2,group_label='Site'))));err(make(list(A=a,B=curve(d2[d2$g=='A',]))));err(make(list(A=a,B=present_plot(b,p,'dark'))));err(make(list(A=a,B=present_plot(b,p,'light',keys=c('B','A')))))
+sc<-scientific_figure(d,'x','y',key='id');err(make(list(A=a,B=sc)));err(make(list(A=a,B=sc),sx=NULL,sy=NULL));status(audit_composition(make(list(A=a,B=sc),sx=NULL,sy=NULL,sl=NULL)),'PASS')
+err(make(list(A=a,B=curve(d2,unit='Not declared'))));err(make(list(A=a,B=curve(d2,xl=NULL))))
+zz<-z;zz$layout$panel[1]<-'C';err(audit_composition(zz));zz<-z;zz$width<-9;err(render_composition(zz));zz<-z;zz$panels<-rev(zz$panels);err(audit_composition(zz))
+# A registered but unavailable panel must not become a verified composition.
+dm<-data.frame(x=1:2,y=c(NA_real_,1));missing<-scientific_figure(dm,'x','y')
+zz<-compose_plots(list(A=sc,B=missing),profile=p);status(audit_composition(zz),'UNVERIFIED');err(render_composition(zz))
+# A compact accounting companion must not be silently dropped.
+s<-data.frame(id=c('A','B'),N=c(10,10),O=c(9,10),E=c(3,5),r=c(3/9,5/10));sr<-simulation_result(s,'id','N','O','E','r','observed','Event','Fixture','Method')
+compact<-present_plot(scientific_plot(sr),p,caption='compact');err(compose_plots(list(A=a,B=compact),profile=p))
+# Native device and overwrite controls.
+tmp<-tempfile(fileext='.pdf')
+receipt<-export_composition(z,tmp);check(file.exists(tmp));check(file.info(tmp)$size>0);check(receipt$artifact_status=='UNVERIFIED');check(receipt$width==z$width);check(identical(receipt$layout,z$layout));err(export_composition(z,tmp));err(export_composition(z,tempfile(fileext='.png')));receipt<-export_composition(q,tmp,overwrite=TRUE);check(receipt$height==q$height);unlink(tmp)
+cat('CP5G composition assertions passed:',n,'\n')

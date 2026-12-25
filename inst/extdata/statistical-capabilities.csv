@@ -1,0 +1,9 @@
+domain,constructor,adapters,diagnostics,geometries,missingness,limitation
+estimation,estimation_result,estimation_from_table;estimation_from_lm,none,point_interval;forest;grouped_interval;interval_band,Unknown required values UNVERIFIED,Interval validity not certified
+simulation,simulation_result,simulation_from_counts;simulation_from_replications,simulation_diagnostics,point;line_point;reliability,Zero denominator undefined; unknown positive-denominator rate UNVERIFIED,IID Bernoulli declaration only; no missing-outcome inference
+hypothesis,hypothesis_result,hypothesis_from_table,none,p_value,Raw-only adjustment fields inapplicable; missing required values UNVERIFIED,Supplied p-values and adjustment not certified
+continuous_simulation,continuous_simulation_result,none,continuous_simulation_diagnostics,none,Missing estimates UNVERIFIED; truths required,IID observed errors only; no paired MCSE
+prediction,prediction_result,none,prediction_diagnostics;prediction_calibration,none,Incomplete pairs UNVERIFIED; continuous threshold inapplicable,No generalization or leakage verification
+model_comparison,model_comparison_result,none,model_comparison_diagnostics,none,Missing likelihood operands UNVERIFIED; evaluated likelihood criteria undefined,Comparability and maxima declared not certified
+computation,computation_result,none,computation_diagnostics,none,Unknown measurements UNVERIFIED,Screens are supplied-value checks not certificates
+reference_comparison,reference_comparison_result,none,none,cdf;qq,Complete supplied coordinates required,Auxiliary plotting input; no law or quantile calculation certified

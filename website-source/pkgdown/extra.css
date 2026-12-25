@@ -1,0 +1,8 @@
+:root { --cp-navy: #10263E; --cp-teal: #087D75; }
+.navbar { border-bottom: 3px solid var(--cp-teal); }
+main img { max-width: 100%; height: auto; }
+img[align="right"] { margin: 0 0 1rem 1rem; }
+pre { overflow-x: auto; }
+@media (max-width: 575px) {
+  img[align="right"] { float: none; display: block; margin: 0 0 1rem; width: min(120px, 40vw); }
+}

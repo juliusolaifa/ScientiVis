@@ -1,0 +1,57 @@
+destination: website
+template:
+  bootstrap: 5
+  math-rendering: mathml
+  bslib:
+    primary: "#10263E"
+    secondary: "#346F70"
+    bg: "#F4F7F5"
+    fg: "#10263E"
+    link-color: "#0B5D59"
+navbar:
+  structure:
+    left: [intro, reference, articles, news, textbook]
+    right: [search]
+  components:
+    intro:
+      text: Get started
+      href: articles/scientific-workflows.html
+    textbook:
+      text: Textbook
+      href: articles/companion-textbook.html
+reference:
+- title: Results and figure construction
+  contents:
+  - scientivis-core
+  - estimation_from_table
+  - scientivis-figures
+  - scientific_figure
+- title: Specialized statistical graphics
+  contents:
+  - hypothesis_result
+  - hypothesis_from_table
+  - prediction_result
+  - relationship_result
+  - distribution_result
+  - model_comparison_result
+  - reference_comparison_result
+  - comparison_result
+- title: Simulation performance
+  contents:
+  - simulation_from_counts
+  - continuous_simulation_result
+- title: Visual styling and encodings
+  contents:
+  - theme_scientivis
+  - scientivis_palette
+- title: Presentation, layout and export
+  contents:
+  - plot_profile
+  - present_plot
+  - refine_plot
+  - compose_plots
+home:
+  sidebar:
+    html: pkgdown/sidebar.html
+news:
+  cran_dates: false

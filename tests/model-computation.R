@@ -1,0 +1,60 @@
+library(scientivis)
+n <- 0L
+check <- function(x) { stopifnot(isTRUE(x)); n <<- n+1L }
+status <- function(x,expected) check(identical(x$status,expected))
+error <- function(x) check(inherits(tryCatch(force(x),error=identity),"error"))
+near <- function(x,y) check(isTRUE(all.equal(x,y,tolerance=1e-13,check.attributes=FALSE)))
+d <- data.frame(model=c("A","B","C","D","E"),ll=c(-104,-97,-96,-97,NA),k=c(3,5,8,12,NA),n=rep(100,5))
+make <- function(data=d,comparison="declared_comparable",ls="reported_maximum",data_id="Data 1",convention="Full ML",key="model")
+    model_comparison_result(data,key,"ll","k","n","Model comparison",data_id,convention,
+        "Independent observations",ls,comparison,"Fixture","ML")
+r <- make(); q <- model_comparison_diagnostics(r,c(model="B"))
+status(audit_result(r),"UNVERIFIED"); status(audit_result(make(d[1:4,])),"PASS")
+status(compare_results(make(d[1:4,]),make(d[4:1,])),"PASS")
+status(compare_results(r,make(comparison="not_comparable")),"FAIL")
+status(compare_results(r,make(ls="evaluated")),"FAIL")
+status(compare_results(r,make(convention="REML")),"FAIL")
+status(audit_result(make(d[1:4,],comparison="unknown")),"UNVERIFIED")
+near(q$aic,c(214,204,208,218,NA)); near(q$bic,c(208,194,192,194,NA)+c(3,5,8,12,NA)*log(100))
+near(q$delta_aic,c(10,0,4,14,NA)); near(q$delta_bic,q$bic-q$bic[2]); check(identical(q$reference,c(FALSE,TRUE,FALSE,FALSE,FALSE)))
+check(identical(q,model_comparison_diagnostics(make(d[5:1,]),c(model="B"))))
+check(all(is.na(model_comparison_diagnostics(make(ls="evaluated"))$aic)))
+check(!"delta_aic" %in% names(model_comparison_diagnostics(r)))
+for (decl in c("unknown","not_comparable")) error(model_comparison_diagnostics(make(comparison=decl),c(model="B")))
+error(model_comparison_diagnostics(make(ls="evaluated"),c(model="B")))
+error(model_comparison_diagnostics(make(data_id=NA_character_),c(model="B")))
+for (ref in list("B",c(model="Z"),c(model="E"),c(model=NA_character_),c(model="B",extra="x"))) error(model_comparison_diagnostics(r,ref))
+bad <- d; bad$n[1] <- 99; error(model_comparison_diagnostics(make(bad),c(model="B")))
+bad <- d; bad$n[1] <- NA; error(model_comparison_diagnostics(make(bad),c(model="B")))
+for (v in c(-1,1.5,2^53,Inf,NaN)) { bad <- d; bad$k[1] <- v; error(make(bad)) }
+for (v in c(0,-1,1.5,2^53)) { bad <- d; bad$n[1] <- v; error(make(bad)) }
+bad <- d; bad$ll[1] <- -1e308; error(model_comparison_diagnostics(make(bad)))
+bad <- d; bad$ll[1] <- -105; status(compare_results(r,make(bad)),"FAIL")
+error(make(rbind(d,d[1,]))); error(scientific_plot(r))
+bad <- r; bad$records$parameters[1] <- -1; error(audit_result(bad))
+z <- d[1:4,]; z$group <- "g"; zz <- make(z,key=c("group","model")); status(compare_results(zz,make(z[4:1,],key=c("model","group"))),"PASS")
+near(model_comparison_diagnostics(zz,c(model="B",group="g"))$delta_aic,c(10,0,4,14))
+# Reported convergence is independent of accuracy and budget screening.
+x <- data.frame(run=c("A","B","C","D","E"),time=c(1,2,3,4,NA),iter=c(10,20,30,NA,NA),
+    err=c(.001,.02,.01,NA,0),tol=rep(.01,5),budget=c(2,2,2,4,NA),
+    conv=c("converged","converged","not_converged","failed",NA),category=c("none","none","iteration limit","timeout",NA))
+cmake <- function(data=x,unit="seconds",ref="Independent reference",env="Machine 1")
+    computation_result(data,"run","time","iter","err","tol","budget","conv","category",
+        "Numerical benchmark",unit,"Reported stopping criterion","Absolute error",ref,env,
+        "Fixed workload","Fixture","Algorithms")
+cr <- cmake(); cq <- computation_diagnostics(cr)
+status(audit_result(cr),"UNVERIFIED"); status(audit_result(cmake(x[1:3,])),"PASS")
+status(compare_results(cmake(x[1:3,]),cmake(x[3:1,])),"PASS")
+status(compare_results(cr,cmake(unit="milliseconds")),"FAIL"); status(compare_results(cr,cmake(env="Machine 2")),"FAIL")
+check(identical(cq$error_screen,c("MEETS","EXCEEDS","MEETS","UNVERIFIED","MEETS")))
+check(identical(cq$budget_screen,c("MEETS","MEETS","EXCEEDS","MEETS","UNVERIFIED")))
+check(identical(cq,computation_diagnostics(cmake(x[5:1,]))))
+check(all(computation_diagnostics(cmake(ref=NA_character_))$error_screen=="UNVERIFIED"))
+for (field in c("time","iter","err","tol","budget")) { bad <- x; bad[[field]][1] <- -1; error(cmake(bad)) }
+bad <- x; bad$iter[1] <- 1.2; error(cmake(bad)); bad <- x; bad$conv[1] <- "certified"; error(cmake(bad))
+bad <- x; bad$category[1] <- "timeout"; error(cmake(bad)); bad <- x; bad$category[4] <- "none"; error(cmake(bad))
+bad <- x; bad$conv[2] <- "not_converged"; status(compare_results(cr,cmake(bad)),"FAIL")
+error(cmake(unit="days")); error(cmake(rbind(x,x[1,]))); error(scientific_plot(cr)); error(model_comparison_diagnostics(cr)); error(computation_diagnostics(r))
+bad <- cr; bad$records$runtime[1] <- -1; error(audit_result(bad))
+status(compare_results(r,cr),"UNVERIFIED")
+cat("CP4F model and computation assertions passed:",n,"\n")

@@ -1,0 +1,70 @@
+---
+title: "Scientific workflows with ScientiVis"
+output:
+  rmarkdown::html_vignette:
+    math_method: mathml
+    template: static-vignette.html
+vignette: >
+  %\VignetteIndexEntry{Scientific workflows with ScientiVis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Get started
+
+ScientiVis adds themes and encodings to ordinary ggplot2 graphics. Keep category
+keys in a common order when they must share colours across figures.
+
+```{r setup}
+library(scientivis)
+library(ggplot2)
+ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point() +
+  theme_scientivis("compact") +
+  scale_colour_scientivis(keys = c("4", "6", "8"))
+```
+
+## Visualize a structured result
+
+The estimation adapter records the coefficient, interval, units, and
+uncertainty declaration. This example uses a pointwise Student t interval from
+a linear model. Its inferential interpretation depends on that model.
+
+```{r estimate}
+fit <- lm(mpg ~ wt, data = mtcars)
+result <- estimation_from_lm(
+  fit, level = .95, target = "Vehicle weight coefficient",
+  unit = "mpg per 1,000 lb", context = "mtcars", terms = "wt"
+)
+figure <- scientific_plot(result, geometry = "forest")
+as_ggplot(figure)
+```
+
+For simulation results, use `simulation_from_replications()` or
+`simulation_from_counts()`. Declare the denominator and keep unavailable runs
+visible in `simulation_diagnostics()`.
+
+## Check and export
+
+Content audits check declared quantities and relationships. Figure audits
+check mappings to the graphical specification. Presentation audits check the
+registered styling recipe. Physical layout diagnostics screen selected
+dimensions on a graphics device. Inspect the exported file for clipping,
+readability, and correct rendering. These checks do not validate the statistical
+model or certify the final artifact.
+
+```{r export}
+audit_result(result)$status
+audit_plot(figure)$status
+presentation <- present_plot(figure)
+audit_presentation(presentation)$status
+path <- tempfile(fileext = ".pdf")
+receipt <- export_plot(presentation, path)
+stopifnot(file.info(path)$size > 0)
+receipt$artifact_status
+unlink(path)
+```
+
+Use `compose_plots()` to compose named panels and `export_composition()` to
+write a PDF. Standalone composition audits and grob construction preserve the
+caller's device state. Printing a composition draws it.

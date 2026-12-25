@@ -1,0 +1,19 @@
+Package: scientivis
+Type: Package
+Title: Scientific Visualization and Graphical Integrity
+Version: 0.1.0
+Authors@R: person('Julius', 'Olaifa', role = c('aut', 'cre'),
+    email = 'julius.olaifa@okstate.edu')
+Description: Builds statistical graphics using 'ggplot2' and structured
+    descriptions of estimates, uncertainty, and simulation performance.
+    Provides tools for checking declared scientific content and its graphical
+    representation, along with visual themes, graphical encodings, publication
+    profiles, panel composition, and export.
+License: MIT + file LICENSE
+URL: https://github.com/juliusolaifa/ScientiVis
+BugReports: https://github.com/juliusolaifa/ScientiVis/issues
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: ggplot2 (>= 4.0.0), rlang, stats, grDevices, utils, grid, tools
+Suggests: colorspace (>= 2.1-0), knitr, rmarkdown
+VignetteBuilder: knitr

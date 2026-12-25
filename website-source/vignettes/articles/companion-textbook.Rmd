@@ -1,0 +1,19 @@
+---
+title: "Scientific Visualization with ScientiVis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Scientific Visualization with ScientiVis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<img src="../brand/textbook-cover.png" alt="Cover of Scientific Visualization with ScientiVis, with scientific graphics in navy and teal" width="240">
+
+**Principles, Practice, and Reproducible Graphics in R**  
+Julius Olaifa
+
+The six-chapter companion textbook follows a workflow from graphical design and statistical results through scientific verification and publication export. Basic R and introductory statistics are helpful.
+
+The [HTML textbook](https://juliusolaifa.github.io/ScientiVis-Book/) is free to read.
+
+ScientiVis is independently developed by Julius Olaifa. ScientiVis has no university affiliation, sponsorship or endorsement.

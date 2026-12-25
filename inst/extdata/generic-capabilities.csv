@@ -1,0 +1,6 @@
+geometry,x,y,group,bounds,ordering
+point,numeric or category,numeric or category,optional complete categories,none,unordered keyed points
+line_point,numeric,numeric,optional complete categories,none,numeric x within group
+point_interval,numeric or category,numeric,optional complete categories,required numeric endpoints,unordered keyed intervals
+interval_band,numeric,numeric,up to six groups,required numeric endpoints,numeric x distinct knots within group
+line_interval,numeric,numeric,up to six groups,required numeric endpoints,numeric x distinct knots within group

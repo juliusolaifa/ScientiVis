@@ -1,0 +1,10 @@
+bibentry(
+    bibtype = "Manual",
+    title = "ScientiVis: Scientific Visualization and Graphical Integrity",
+    author = person("Julius", "Olaifa"),
+    note = paste("R package version", meta$Version),
+    textVersion = paste(
+        "Olaifa, Julius. ScientiVis: Scientific Visualization and Graphical Integrity.",
+        paste0("R package version ", meta$Version, ".")
+    )
+)
